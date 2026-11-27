@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TiffinWala - Rohtas | Divyanshi</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#fffbeb;padding:15px}
+.header{background:#ea580c;color:white;padding:20px;border-radius:15px;text-align:center}
+.header h1{font-size:26px}.header p{font-size:13px;margin-top:5px}
+.card{background:white;padding:16px;border-radius:14px;margin-top:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+input,select{width:100%;padding:11px;margin:6px 0;border:1.5px solid #e5e7eb;border-radius:9px;font-size:15px}
+label{font-size:13px;font-weight:bold}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;color:white;background:#ea580c;margin-top:8px}
+.btn-green{background:#16a34a}
+.filter{display:flex;gap:8px}
+.filter select{flex:1}
+.shop{border:1.5px solid #fed7aa;padding:14px;background:#fff7ed;border-radius:12px;margin-top:12px}
+.price{font-size:22px;font-weight:bold;color:#ea580c}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;color:white}
+.veg{background:#16a34a}.nonveg{background:#dc2626}.both{background:#f59e0b}
+.small{font-size:13px;color:#555;margin:4px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+table th,table td{border:1px solid #eee;padding:8px;text-align:left}
+table th{background:#ffedd5}
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions a{flex:1;text-align:center;text-decoration:none;padding:10px;border-radius:8px;font-size:14px;font-weight:bold;color:white}
+.call{background:#2563eb}.wa{background:#25D366}
+.compare-box{background:#fef3c7;padding:12px;border-radius:10px;margin-top:12px}
+.footer{text-align:center;font-size:12px;color:#888;margin:20px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>🍱 TiffinWala</h1>
+<p>Rohtas ke Students ke liye - Aas Paas ka Tiffin, Menu aur Rate Compare Karo<br>Made by Divyanshi Priya</p>
+</div>
+
+<!-- ADD SHOP -->
+<div class="card">
+<h3>➕ Apni Dukaan Add Karo</h3>
+<input id="shopName" placeholder="Dukaan ka Naam - Ex: Sharma Tiffin">
+<input id="phone" placeholder="Phone - 10 digit">
+<div class="filter">
+<select id="locality">
+<option value="">Locality Chuno</option>
+<option>Sasaram Station</option><option>College Road Sasaram</option><option>Dehri Station</option><option>Bikramganj</option><option>Nokha</option>
+</select>
+<select id="type">
+<option value="Veg">Veg</option><option value="Non-Veg">Non-Veg</option><option value="Both">Veg + Non-Veg</option>
+</select>
+</div>
+<input id="thali" type="number" placeholder="Veg Thali Price - Ex: 70">
+<input id="egg" type="number" placeholder="Egg Curry Price - Ex: 90">
+<input id="chicken" type="number" placeholder="Chicken Thali Price - Ex: 130">
+<button class="btn" onclick="addShop()">Dukaan Add Karo ✅</button>
+</div>
+
+<!-- SEARCH + COMPARE -->
+<div class="card">
+<h3>🔍 Aas Paas ki Dukaan Dhoondho</h3>
+<div class="filter">
+<select id="fLocality" onchange="render()">
+<option value="">Sab Locality</option>
+<option>Sasaram Station</option><option>College Road Sasaram</option><option>Dehri Station</option><option>Bikramganj</option><option>Nokha</option>
+</select>
+<select id="fType" onchange="render()">
+<option value="">Veg / Non-Veg Sab</option><option value="Veg">Sirf Veg</option><option value="Non-Veg">Sirf Non-Veg</option><option value="Both">Both</option>
+</select>
+</div>
+<label>Sort: </label>
+<select id="sort" onchange="render()" style="margin-top:4px">
+<option value="low">Price: Sasta Pehle</option>
+<option value="high">Price: Mehenga Pehle</option>
+<option value="rating">Rating: Best Pehle</option>
+</select>
+</div>
+
+<div id="compare"></div>
+<div id="list"></div>
+<p class="footer">TiffinWala • Rohtas, Bihar • By Divyanshi Priya<br>Student ho? Apne area ki dukaan add karo, sabki madad karo!</p>
+
+<script>
+let shops = JSON.parse(localStorage.getItem('tiffinwala') || '[]');
+if(shops.length===0){
+shops=[
+{shop:"Sharma Tiffin",phone:"9876543210",locality:"Sasaram Station",type:"Veg",thali:70,egg:90,chicken:0,rating:4.5},
+{shop:"Gupta Mess",phone:"9123456789",locality:"Sasaram Station",type:"Both",thali:60,egg:80,chicken:130,rating:4.2},
+{shop:"Maa Ka Dhaba",phone:"9988776655",locality:"College Road Sasaram",type:"Both",thali:80,egg:100,chicken:150,rating:4.8}
+];
+save();
+}
+function save(){localStorage.setItem('tiffinwala',JSON.stringify(shops));}
+function addShop(){
+let shop=document.getElementById('shopName').value.trim();
+let phone=document.getElementById('phone').value.trim();
+let locality=document.getElementById('locality').value;
+let type=document.getElementById('type').value;
+let thali=Number(document.getElementById('thali').value)||0;
+let egg=Number(document.getElementById('egg').value)||0;
+let chicken=Number(document.getElementById('chicken').value)||0;
+if(!shop||!phone||!locality||!thali){alert('Naam, Phone, Locality aur Thali Price to bharo!');return;}
+shops.unshift({shop,phone,locality,type,thali,egg,chicken,rating:4.5});
+save();render();
+alert('Wah! '+shop+' add ho gayi 🎉');
+}
+function delShop(i){if(confirm('Delete karna hai?')){shops.splice(i,1);save();render();}}
+function render(){
+let fl=document.getElementById('fLocality').value;
+let ft=document.getElementById('fType').value;
+let sort=document.getElementById('sort').value;
+let filtered=shops.filter(s=>{
+if(fl && s.locality!==fl) return false;
+if(ft && s.type!==ft && s.type!=='Both') return false;
+return true;
+});
+if(sort==='low') filtered.sort((a,b)=>a.thali-b.thali);
+if(sort==='high') filtered.sort((a,b)=>b.thali-a.thali);
+if(sort==='rating') filtered.sort((a,b)=>b.rating-a.rating);
+
+// COMPARISON TABLE
+let comp='';
+if(filtered.length>0){
+comp=`<div class="card"><h3>📊 Price Comparison - ${fl||'Sab Area'}</h3><div class="compare-box">Sabse Sasta: <b style="color:#16a34a">₹${Math.min(...filtered.map(s=>s.thali))} - ${filtered.reduce((a,b)=>a.thali<b.thali?a:b).shop}</b><br>Sabse Mehenga: <b style="color:#dc2626">₹${Math.max(...filtered.map(s=>s.thali))}</b> | Aap Bachayenge: <b>₹${Math.max(...filtered.map(s=>s.thali))-Math.min(...filtered.map(s=>s.thali))} / Thali</b></div>
+<table><tr><th>Dukaan</th><th>Veg Thali</th><th>Egg</th><th>Chicken</th></tr>`;
+filtered.forEach(s=>{comp+=`<tr><td><b>${s.shop}</b><br><small>${s.locality}</small></td><td>₹${s.thali}</td><td>${s.egg?'₹'+s.egg:'-'}</td><td>${s.chicken?'₹'+s.chicken:'-'}</td></tr>`});
+comp+=`</table><small>Compare karke sasti aur achhi dukaan chuno!</small></div>`;
+}
+document.getElementById('compare').innerHTML=comp;
+
+let html='';
+if(filtered.length===0) html='<div class="card" style="text-align:center">Is area me koi dukaan nahi mili 😔<br>Khud add karo!</div>';
+filtered.forEach(s=>{
+let idx=shops.indexOf(s);
+let badgeClass = s.type==='Veg'?'veg':s.type==='Non-Veg'?'nonveg':'both';
+html+=`<div class="shop">
+<div style="display:flex;justify-content:space-between"><b style="font-size:18px">${s.shop}</b><span class="badge ${badgeClass}">${s.type}</span></div>
+<p class="small">📍 ${s.locality} &nbsp; ⭐ ${s.rating} &nbsp; 📞 +91 ${s.phone}</p>
+<table><tr><th>Menu</th><th>Price</th></tr>
+<tr><td>🍛 Veg Thali</td><td><b>₹${s.thali}</b></td></tr>
+${s.egg?`<tr><td>🥚 Egg Curry</td><td><b>₹${s.egg}</b></td></tr>`:''}
+${s.chicken?`<tr><td>🍗 Chicken Thali</td><td><b>₹${s.chicken}</b></td></tr>`:''}
+</table>
+<div class="actions">
+<a class="call" href="tel:+91${s.phone}">📞 Call</a>
+<a class="wa" href="https://wa.me/91${s.phone}?text=${encodeURIComponent('Namaste! TiffinWala se number mila. Mujhe aaj ka Tiffin order karna hai. Menu bhejenge?')}">💬 WhatsApp Order</a>
+</div>
+<button onclick="delShop(${idx})" style="margin-top:8px;padding:6px 12px;border:none;background:#fee2e2;border-radius:20px;cursor:pointer;font-size:12px">Delete</button>
+</div>`;
+});
+document.getElementById('list').innerHTML=`<div class="card"><b>${filtered.length} Dukaan Mili</b></div>`+html;
+}
+render();
+</script>
+</body>
+</html>
